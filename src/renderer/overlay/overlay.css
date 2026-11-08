@@ -1,0 +1,162 @@
+:root {
+  --panel: rgba(18, 20, 29, .95);
+  --line: rgba(255, 255, 255, .09);
+  --text: #e8eaf2;
+  --muted: #9aa1b5;
+  --accent: #7c5cff;
+  --accent2: #22d3ee;
+  --danger: #ff5d73;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000;
+  font: 13px/1.2 "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  -webkit-user-select: none; user-select: none;
+  cursor: crosshair;
+}
+#bg { position: fixed; left: 0; top: 0; display: block; pointer-events: none; }
+#dim { position: fixed; inset: 0; background: rgba(6, 7, 12, .38); pointer-events: none; }
+body.has-sel #dim { display: none; }
+
+#hint {
+  position: fixed; top: 22px; left: 50%; transform: translateX(-50%);
+  padding: 9px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+  color: var(--muted); font-weight: 500; pointer-events: none; transition: opacity .25s;
+  backdrop-filter: blur(12px);
+}
+body.has-sel #hint, body.dragging #hint { opacity: 0; }
+
+/* ---- Seçim ---- */
+#sel {
+  position: fixed; pointer-events: none;
+  outline: 1.5px solid var(--accent); outline-offset: 0;
+  box-shadow: 0 0 0 100vmax rgba(6, 7, 12, .6);
+}
+#clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#ann { position: absolute; pointer-events: none; }
+
+.handle {
+  position: absolute; width: 10px; height: 10px; background: #fff;
+  border: 2px solid var(--accent); border-radius: 3px; pointer-events: auto;
+  transform: translate(-50%, -50%); z-index: 2;
+}
+.handle::after { content: ""; position: absolute; inset: -7px; }
+.h-nw { left: 0; top: 0; cursor: nwse-resize; } .h-n { left: 50%; top: 0; cursor: ns-resize; }
+.h-ne { left: 100%; top: 0; cursor: nesw-resize; } .h-e { left: 100%; top: 50%; cursor: ew-resize; }
+.h-se { left: 100%; top: 100%; cursor: nwse-resize; } .h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.h-sw { left: 0; top: 100%; cursor: nesw-resize; } .h-w { left: 0; top: 50%; cursor: ew-resize; }
+body.dragging-new .handle, body.ocr-mode .handle { display: none; }
+
+#badge {
+  position: fixed; z-index: 25; padding: 4px 9px; border-radius: 8px; pointer-events: none;
+  background: var(--panel); border: 1px solid var(--line); font-weight: 600; font-size: 12px;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+
+/* ---- Paneller ---- */
+.panel {
+  position: fixed; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  cursor: default; white-space: nowrap;
+}
+.panel[hidden], #sel[hidden], #badge[hidden], #busy[hidden], #toast[hidden] { display: none !important; }
+body.dragging-new .panel { display: none !important; }
+#tools { flex-direction: column; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 34px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--text); cursor: pointer; font: inherit; font-weight: 600;
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn:hover { background: rgba(255, 255, 255, .09); }
+.btn.active { background: linear-gradient(135deg, var(--accent), #5b8cff); color: #fff; box-shadow: 0 4px 14px rgba(124, 92, 255, .45); }
+.btn.primary { background: var(--accent); color: #fff; padding: 0 13px; }
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.save { background: rgba(255, 255, 255, .08); padding: 0 12px; }
+.btn.save:hover { background: rgba(255, 255, 255, .14); }
+.btn.close:hover { background: rgba(255, 93, 115, .2); color: var(--danger); }
+.btn:disabled { opacity: .3; pointer-events: none; }
+
+.sep { width: 1px; height: 22px; background: var(--line); margin: 0 5px; flex: none; }
+#tools .sep { width: 22px; height: 1px; margin: 4px 0; }
+
+.sw {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .22);
+  cursor: pointer; padding: 0; position: relative; flex: none; margin: 0 1px;
+}
+.sw.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.sw.custom { background: conic-gradient(#ff3b5c, #ffd60a, #34d399, #22d3ee, #6366f1, #ff3b5c); overflow: hidden; }
+.sw.custom input { position: absolute; inset: -6px; width: 40px; height: 40px; opacity: 0; cursor: pointer; }
+
+.size { display: flex; align-items: center; gap: 8px; margin: 0 4px 0 8px; color: var(--muted); font-weight: 600; }
+.size output { min-width: 22px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 96px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .16); outline: none; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 3px rgba(124, 92, 255, .6); }
+
+/* ---- Metin düzenleyici ---- */
+#editor {
+  position: fixed; z-index: 20; display: none; min-width: 24px; padding: 0; margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif; font-weight: 600; white-space: pre; outline: 1.5px dashed var(--accent);
+  outline-offset: 3px; background: rgba(0, 0, 0, .12); cursor: text; -webkit-user-select: text; user-select: text;
+}
+
+/* ---- OCR ---- */
+#ocr-layer { position: absolute; inset: 0; display: none; cursor: text; background: rgba(8, 9, 14, .1); -webkit-user-select: text; user-select: text; }
+body.ocr-mode #ocr-layer { display: block; pointer-events: auto; }
+body.ocr-mode { cursor: default; }
+.ocr-line {
+  position: absolute; white-space: pre; color: transparent; transform-origin: 0 0;
+  -webkit-user-select: text; user-select: text;
+}
+.ocr-line { isolation: isolate; }
+/* iPhone "Canlı Metin" gibi: bulunan her satırın üstünde hafif vurgu */
+.ocr-line::before {
+  content: ""; position: absolute; inset: -2px -5px; z-index: -1; border-radius: 6px; pointer-events: none;
+  background: rgba(255, 214, 10, .26); box-shadow: 0 0 0 1px rgba(255, 214, 10, .5), 0 0 14px rgba(255, 214, 10, .25);
+  opacity: 0; animation: hl-in .45s ease-out forwards; animation-delay: calc(var(--i, 0) * 45ms);
+}
+@keyframes hl-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+.ocr-line::selection { background: rgba(124, 92, 255, .6); color: transparent; }
+#clip.scanning::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 70px; top: -70px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(124, 92, 255, .35), transparent);
+  animation: scan 1.4s linear infinite;
+}
+@keyframes scan { to { top: 100%; } }
+
+.status { color: var(--muted); font-weight: 500; padding: 0 10px 0 8px; display: flex; align-items: center; gap: 8px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; height: 34px; cursor: pointer; font-weight: 600; }
+.switch input { display: none; }
+.switch i { width: 32px; height: 18px; border-radius: 999px; background: rgba(255, 255, 255, .18); position: relative; transition: background .15s; flex: none; }
+.switch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked + i { background: var(--accent); }
+.switch input:checked + i::after { transform: translateX(14px); }
+
+/* ---- Bilgi balonları ---- */
+#busy, #toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 50;
+  padding: 10px 18px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5); font-weight: 600; pointer-events: none;
+}
+#busy { top: 22px; display: flex; align-items: center; gap: 10px; }
+#toast { bottom: 28px; }
+#toast.err { border-color: rgba(255, 93, 115, .6); color: #ffb3bd; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); border-top-color: var(--accent2); animation: rot .7s linear infinite; }
+@keyframes rot { to { transform: rotate(360deg); } }
+
+/* ---- Renk seçici ---- */
+#picker {
+  position: fixed; z-index: 40; display: none; pointer-events: none; padding: 8px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(0, 0, 0, .5);
+}
+#picker .lens { position: relative; width: 99px; height: 99px; }
+#picker canvas { display: block; width: 99px; height: 99px; border-radius: 6px; image-rendering: pixelated; }
+#picker .lens::after {
+  content: ""; position: absolute; left: 45px; top: 45px; width: 9px; height: 9px;
+  border: 1px solid #fff; box-shadow: 0 0 0 1px #000; box-sizing: border-box;
+}
+#picker b { display: block; margin-top: 7px; text-align: center; font: 700 13px "Segoe UI", system-ui, sans-serif; letter-spacing: .6px; }
+#picker small { display: block; margin-top: 2px; text-align: center; color: var(--muted); font-size: 11px; }

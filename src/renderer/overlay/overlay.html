@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>NooXSHOT</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <div id="dim"></div>
+
+  <div id="hint">Bir alan seçmek için sürükleyin &nbsp;·&nbsp; Çift tıkla: tüm ekran &nbsp;·&nbsp; Esc: iptal</div>
+
+  <div id="sel" hidden>
+    <div id="clip">
+      <canvas id="ann"></canvas>
+      <div id="ocr-layer"></div>
+    </div>
+    <div class="handle h-nw" data-h="nw"></div>
+    <div class="handle h-n" data-h="n"></div>
+    <div class="handle h-ne" data-h="ne"></div>
+    <div class="handle h-e" data-h="e"></div>
+    <div class="handle h-se" data-h="se"></div>
+    <div class="handle h-s" data-h="s"></div>
+    <div class="handle h-sw" data-h="sw"></div>
+    <div class="handle h-w" data-h="w"></div>
+  </div>
+  <div id="badge" hidden></div>
+
+  <div id="editor" spellcheck="false"></div>
+
+  <div id="tools" class="panel" hidden></div>
+  <div id="bar" class="panel" hidden></div>
+  <div id="ocrbar" class="panel" hidden></div>
+
+  <div id="busy" hidden><span class="spin"></span><span id="busy-text"></span></div>
+  <div id="toast" hidden></div>
+
+  <script src="overlay.js"></script>
+</body>
+</html>

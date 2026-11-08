@@ -1,0 +1,44 @@
+{
+  "name": "nooxshot",
+  "productName": "NooXSHOT",
+  "version": "1.0.0",
+  "description": "NooXSHOT - Sistem tepsisinde çalışan, Lightshot tarzı hızlı ekran görüntüsü aracı",
+  "main": "src/main/main.js",
+  "author": "NooXRii",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/make-icons.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.noox.shot",
+    "productName": "NooXSHOT",
+    "asar": false,
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "shortcutName": "NooXSHOT"
+    }
+  }
+}

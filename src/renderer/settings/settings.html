@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>NooXSHOT Ayarlar</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="../../../assets/icon.png" alt="">
+    <div class="titles">
+      <h1>NooXSHOT</h1>
+      <p id="ver">Ayarlar</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Kısayol</h2>
+      <p class="desc">Ekran görüntüsü almayı başlatan tuş. Başka bir uygulama odakta olsa bile her zaman dinlenir.</p>
+      <div class="row">
+        <button id="hk" class="hk" type="button">PrintScreen</button>
+        <button id="hk-reset" class="link" type="button">Varsayılana dön</button>
+      </div>
+      <p id="hk-msg" class="msg" hidden></p>
+      <label class="switch">
+        <span>Gelişmiş tuş dinleme (oyunlar için)<small>Kısayolu klavye kancasıyla da dinler. Print Screen'in bazı oyunlarda çalışmamasını çözebilir. Oyunun anti-hile yazılımı şikayet ederse kapat.</small></span>
+        <input id="hook" type="checkbox"><i></i>
+      </label>
+      <p class="desc" style="margin-top:12px">Kısayol bir yerde çalışmıyorsa günlük dosyası nedenini gösterir. <button id="log" class="link" type="button">Günlük dosyasını göster</button></p>
+    </section>
+
+    <section class="card">
+      <h2>Genel</h2>
+      <label class="switch">
+        <span>Bilgisayar açıldığında otomatik başlat<small id="auto-note"></small></span>
+        <input id="auto" type="checkbox"><i></i>
+      </label>
+      <label class="switch">
+        <span>Bildirimleri göster<small>Kapalıyken "kopyalandı", "kaydedildi" gibi bildirimler gelmez. Hatalar ve yapman gereken adımlar yine gösterilir.</small></span>
+        <input id="notify" type="checkbox"><i></i>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Ekran</h2>
+      <label class="switch">
+        <span>Tüm monitörleri yakala<small>Açıkken tüm ekranlar birlikte dondurulur; seçimi herhangi bir monitörde veya iki monitöre yayarak yapabilirsin. Kapalıyken yalnızca imlecin olduğu monitör alınır.</small></span>
+        <input id="allmon" type="checkbox"><i></i>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Yönetici yetkisi (oyunlar için)</h2>
+      <p class="desc">Oyun ya da başlatıcısı yönetici olarak çalışıyorsa Windows, tuşları yetkisi düşük uygulamalara iletmez; Print Screen bu yüzden çalışmaz. Bu seçenek NooXSHOT'u Windows açılışında yönetici yetkisiyle başlatır (Görev Zamanlayıcı ile, her açılışta onay sormadan).</p>
+      <p id="admin-status" class="desc" style="color:var(--text)"></p>
+      <label class="switch">
+        <span>Windows açılışında yönetici olarak başlat<small>Açarken bir kez Windows onayı (UAC) istenir.</small></span>
+        <input id="admin" type="checkbox"><i></i>
+      </label>
+      <div class="row" style="margin-top:12px">
+        <button id="admin-restart" class="link" type="button">Şimdi yönetici olarak yeniden başlat</button>
+      </div>
+      <p id="admin-msg" class="msg" hidden></p>
+      <p class="desc" style="margin-top:12px">Güvenlik notu: yönetici yetkisiyle çalışan bir uygulamanın klasörüne yazabilen bir program bu yetkiyi kötüye kullanabilir. Yalnızca oyunlarda gerçekten gerekiyorsa aç.</p>
+    </section>
+
+    <section class="card">
+      <h2>OCR (metin okuma)</h2>
+      <label class="field">
+        <span>Dil</span>
+        <select id="lang">
+          <option value="tur+eng">Türkçe + İngilizce (çevrimdışı)</option>
+          <option value="tur">Türkçe (çevrimdışı)</option>
+          <option value="eng">İngilizce (çevrimdışı)</option>
+          <option value="tur+eng+deu">Türkçe + İngilizce + Almanca (indirme gerekir)</option>
+          <option value="rus">Rusça (indirme gerekir)</option>
+          <option value="ara">Arapça (indirme gerekir)</option>
+          <option value="jpn">Japonca (indirme gerekir)</option>
+          <option value="kor">Korece (indirme gerekir)</option>
+          <option value="chi_sim">Çince, basitleştirilmiş (indirme gerekir)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Çeviri hedef dili</span>
+        <select id="tlang">
+          <option value="tr">Türkçe</option><option value="en">İngilizce</option><option value="de">Almanca</option>
+          <option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="it">İtalyanca</option>
+          <option value="pt">Portekizce</option><option value="ru">Rusça</option><option value="ar">Arapça</option>
+          <option value="ja">Japonca</option><option value="ko">Korece</option><option value="zh-CN">Çince (basitleştirilmiş)</option>
+        </select>
+      </label>
+      <label class="switch">
+        <span>Satırları birleştir (varsayılan)<small>Açıkken kopyalanan metindeki satır sonları kaldırılır.</small></span>
+        <input id="merge" type="checkbox"><i></i>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Görsel yükleme</h2>
+      <label class="field">
+        <span>Öncelikli servis</span>
+        <select id="upload">
+          <option value="catbox">Catbox (kalıcı bağlantı)</option>
+          <option value="litterbox">Litterbox (24 saat sonra silinir)</option>
+          <option value="uguu">Uguu (kısa ömürlü)</option>
+        </select>
+      </label>
+      <label class="switch">
+        <span>Yükleme bitince bağlantıyı tarayıcıda aç<small>Bağlantı her zaman panoya da kopyalanır.</small></span>
+        <input id="openup" type="checkbox"><i></i>
+      </label>
+      <p class="desc">Yüklenen görseller bağlantıyı bilen herkes tarafından açılabilir. Seçilen servis çalışmazsa diğerleri otomatik denenir; süreli bir servis seçiliyken kalıcı Catbox'a geçilmez.</p>
+    </section>
+
+    <button id="capture" class="primary" type="button">Şimdi ekran görüntüsü al</button>
+  </main>
+
+  <script src="settings.js"></script>
+</body>
+</html>
