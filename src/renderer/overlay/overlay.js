@@ -894,7 +894,9 @@
     for (const s of data.shots) {
       tmp.width = s.width; tmp.height = s.height;
       let t = performance.now();
-      const img = bgraToImageData(s.bitmap, s.width, s.height);
+      const img = s.format === 'rgba'
+        ? new ImageData(new Uint8ClampedArray(s.bitmap.buffer, s.bitmap.byteOffset, s.width * s.height * 4), s.width, s.height)
+        : bgraToImageData(s.bitmap, s.width, s.height);
       swizzleMs += performance.now() - t; t = performance.now();
       tmp.getContext('2d').putImageData(img, 0, 0);
       putMs += performance.now() - t; t = performance.now();

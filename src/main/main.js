@@ -10,7 +10,6 @@ const { notify } = require('./notify');
 const { log } = require('./log');
 const capture = require('./capture');
 const { boost } = require('./priority');
-const { desktopCapturer } = require('electron');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -41,7 +40,7 @@ if (!app.requestSingleInstanceLock()) {
     // Basış anındaki gecikmeyi azaltmak için önceden ısınma: yedek seçim penceresi + ekran yakalayıcı
     boost();
     capture.prewarm();
-    desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 }, fetchWindowIcons: false }).catch(() => {});
+    capture.warmup();
 
     if (ok && !process.argv.includes('--hidden')) {
       notify('NooXSHOT çalışıyor', `${system.hotkeyLabel(settings.get().hotkey)} tuşuyla ekran görüntüsü alabilirsiniz.`);

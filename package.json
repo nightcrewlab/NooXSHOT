@@ -13,6 +13,7 @@
     "dist": "electron-builder --win nsis"
   },
   "dependencies": {
+    "node-screenshots": "^0.2.8",
     "tesseract.js": "^7.0.0",
     "uiohook-napi": "^1.5.5"
   },
