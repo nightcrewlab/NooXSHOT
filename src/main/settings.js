@@ -18,7 +18,10 @@ const DEFAULTS = {
   openAfterUpload: true,
   notifications: true,
   translateLang: 'tr',
-  runAsAdmin: false
+  runAsAdmin: false,
+  language: 'auto',       // 'auto' | 'tr' | 'en'
+  autoUpdate: true,       // GitHub'dan sessiz güncelleme
+  justUpdated: false      // güncelleme sonrası ilk açılışta karşılama bildirimi gösterilmesin
 };
 
 let cache = null;

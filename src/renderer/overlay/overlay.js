@@ -6,6 +6,11 @@
   const badge = $('#badge'), toolsEl = $('#tools'), barEl = $('#bar'), ocrBar = $('#ocrbar');
   const editor = $('#editor'), toastEl = $('#toast'), busyEl = $('#busy'), busyText = $('#busy-text');
   const actx = annEl.getContext('2d');
+  // Dil, ana süreçten yakalama verisiyle gelir (pencere önceden hazırlandığı için açılışta uygulanır)
+  const I = window.NooXI18n;
+  let lang = 'tr';
+  const t = (key, vars) => I.t(lang, key, vars);
+  const tr = t; // yerel 't' değişkeni olan fonksiyonlar için
   let dpr = window.devicePixelRatio || 1; // pencere hazır beklerken başka monitörde olabilir; init'te güncellenir
 
   // ---------------------------------------------------------------- ikonlar
@@ -34,16 +39,16 @@
   const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 
   const TOOLS = [
-    ['move', 'cursor', 'Taşı / yeniden boyutlandır (V)'],
-    ['pen', 'pencil', 'Serbest çizim (P)'],
-    ['marker', 'marker', 'Fosforlu kalem (M)'],
-    ['line', 'line', 'Çizgi (L)'],
-    ['arrow', 'arrow', 'Ok (A)'],
-    ['rect', 'square', 'Dikdörtgen (R)'],
-    ['ellipse', 'circle', 'Elips (E)'],
-    ['blur', 'grid', 'Bulanıklaştır / sansür: alanı pikselleştirir (B)'],
-    ['text', 'type', 'Metin kutusu (T) — birden fazla ekleyebilirsiniz'],
-    ['picker', 'pipette', 'Renk seçici: HEX kodunu kopyalar (I)']
+    ['move', 'cursor', 'ov.tool.move'],
+    ['pen', 'pencil', 'ov.tool.pen'],
+    ['marker', 'marker', 'ov.tool.marker'],
+    ['line', 'line', 'ov.tool.line'],
+    ['arrow', 'arrow', 'ov.tool.arrow'],
+    ['rect', 'square', 'ov.tool.rect'],
+    ['ellipse', 'circle', 'ov.tool.ellipse'],
+    ['blur', 'grid', 'ov.tool.blur'],
+    ['text', 'type', 'ov.tool.text'],
+    ['picker', 'pipette', 'ov.tool.picker']
   ];
   const SWATCHES = ['#ff3b5c', '#ff9f1c', '#ffd60a', '#34d399', '#22d3ee', '#5b8cff', '#ffffff', '#111111'];
   const TOOL_CURSOR = { move: 'move', text: 'text', picker: 'crosshair' };
@@ -73,10 +78,12 @@
   }
 
   // ---------------------------------------------------------------- arayüz kurulumu
+  // title bir çeviri anahtarıdır; metin, dil belli olunca I.apply ile doldurulur
   function btn(icon, title, cls = '') {
     const b = document.createElement('button');
     b.className = 'btn ' + cls;
-    b.title = title;
+    b.dataset.i18nTitle = title;
+    b.title = t(title);
     b.innerHTML = svg(icon);
     return b;
   }
@@ -91,9 +98,9 @@
       ui.tool[id] = b;
       toolsEl.append(b);
     });
-    ui.undo = btn('undo', 'Geri al (Ctrl+Z)'); ui.undo.onclick = undo;
-    ui.redo = btn('redo', 'Yinele (Ctrl+Y)'); ui.redo.onclick = redo;
-    const reselect = btn('reset', 'Seçimi sıfırla, yeniden seç'); reselect.onclick = resetSelection;
+    ui.undo = btn('undo', 'ov.undo'); ui.undo.onclick = undo;
+    ui.redo = btn('redo', 'ov.redo'); ui.redo.onclick = redo;
+    const reselect = btn('reset', 'ov.reselect'); reselect.onclick = resetSelection;
     toolsEl.append(sep(), ui.undo, ui.redo, sep(), reselect);
 
     // Alt çubuk: renk + boyut + eylemler
@@ -106,7 +113,7 @@
       barEl.append(s);
     });
     const custom = document.createElement('label');
-    custom.className = 'sw custom'; custom.title = 'Özel renk';
+    custom.className = 'sw custom'; custom.dataset.i18nTitle = 'ov.customColor'; custom.title = t('ov.customColor');
     ui.colorInput = document.createElement('input');
     ui.colorInput.type = 'color';
     ui.colorInput.oninput = () => setColor(ui.colorInput.value);
@@ -116,7 +123,7 @@
 
     const size = document.createElement('div');
     size.className = 'size';
-    size.innerHTML = '<span id="size-label">Kalınlık</span><input type="range" id="size" min="1" max="24" step="1"><output id="size-val"></output>';
+    size.innerHTML = '<span id="size-label"></span><input type="range" id="size" min="1" max="24" step="1"><output id="size-val"></output>';
     barEl.append(size);
     ui.size = size.querySelector('#size'); ui.sizeVal = size.querySelector('#size-val'); ui.sizeLabel = size.querySelector('#size-label');
     ui.size.oninput = () => setSize(Number(ui.size.value));
@@ -124,34 +131,40 @@
 
     const act = (icon, title, fn, cls, label) => {
       const b = btn(icon, title, cls);
-      if (label) b.append(label);
+      if (label) {
+        const sp = document.createElement('span');
+        sp.dataset.i18n = label;
+        sp.textContent = t(label);
+        b.append(sp);
+      }
       b.onclick = fn;
       return b;
     };
     barEl.append(
       sep(),
-      act('scan', 'OCR: görseldeki yazıyı oku ve kopyala', startOcr, '', 'OCR'),
-      act('search', 'Google Lens ile görselde ara', doGoogle),
-      act('upload', 'Ücretsiz görsel sitesine yükle, bağlantıyı kopyala', doUpload),
+      act('scan', 'ov.ocr', startOcr, '', 'ov.ocrLabel'),
+      act('search', 'ov.lens', doGoogle),
+      act('upload', 'ov.upload', doUpload),
       sep(),
-      act('download', 'Kaydet… (Ctrl+S)', doSave, 'save', 'Kaydet'),
-      act('copy', 'Görüntüyü panoya kopyala (Ctrl+C)', doCopy, 'primary', 'Kopyala'),
-      act('x', 'Kapat (Esc)', () => window.noox.close(), 'close')
+      act('download', 'ov.save', doSave, 'save', 'ov.saveLabel'),
+      act('copy', 'ov.copy', doCopy, 'primary', 'ov.copyLabel'),
+      act('x', 'ov.close', () => window.noox.close(), 'close')
     );
 
     // OCR çubuğu
     ui.ocrStatus = document.createElement('div');
     ui.ocrStatus.className = 'status';
     const merge = document.createElement('label');
-    merge.className = 'switch'; merge.title = 'Açıkken kopyalanan metindeki satır sonları kaldırılır';
-    merge.innerHTML = '<input type="checkbox"><i></i><span>Satırları birleştir</span>';
+    merge.className = 'switch'; merge.dataset.i18nTitle = 'ov.mergeTitle';
+    merge.innerHTML = '<input type="checkbox"><i></i><span data-i18n="ov.merge"></span>';
     ui.merge = merge.querySelector('input');
     ui.merge.checked = S.merge;
     ui.merge.onchange = () => { S.merge = ui.merge.checked; window.noox.setSettings({ mergeLines: S.merge }); };
-    ui.copySel = act('copy', 'Seçili metni kopyala (Ctrl+C)', copyOcrSelection, 'save', 'Seçileni kopyala');
-    ui.copyAll = act('copy', 'Tüm metni kopyala', copyOcrAll, 'primary', 'Tümünü kopyala');
-    ui.translate = act('translate', 'Metni Google Çeviri’de aç', translateOcr, '', 'Çevir');
-    ocrBar.append(ui.ocrStatus, sep(), merge, sep(), ui.translate, ui.copySel, ui.copyAll, act('x', 'OCR’dan çık (Esc)', exitOcr, 'close'));
+    ui.copySel = act('copy', 'ov.copySel', copyOcrSelection, 'save', 'ov.copySelLabel');
+    ui.copyAll = act('copy', 'ov.copyAll', copyOcrAll, 'primary', 'ov.copyAllLabel');
+    ui.translate = act('translate', 'ov.translate', translateOcr, '', 'ov.translateLabel');
+    ocrBar.append(ui.ocrStatus, sep(), merge, sep(), ui.translate, ui.copySel, ui.copyAll, act('x', 'ov.ocrExit', exitOcr, 'close'));
+    I.apply(lang);
 
     // Panellerde tıklama odağı/seçimi bozmasın (aralık ve renk girdileri hariç)
     [toolsEl, barEl, ocrBar].forEach((p) =>
@@ -172,7 +185,7 @@
 
   function syncSizeUI() {
     const text = S.tool === 'text';
-    ui.sizeLabel.textContent = text ? 'Yazı boyutu' : 'Kalınlık';
+    ui.sizeLabel.textContent = t(text ? 'ov.fontSize' : 'ov.size');
     ui.size.min = text ? 12 : 1;
     ui.size.max = text ? 96 : 24;
     ui.size.value = text ? S.fontSize : S.strokeSize;
@@ -438,7 +451,7 @@
   async function pickColor(p) {
     updatePicker(p);
     await window.noox.copyText(S.picked);
-    toast(`${S.picked} kopyalandı`);
+    toast(t('ov.picked', { hex: S.picked }));
   }
 
   function startDraw(p) {
@@ -709,13 +722,13 @@
     S.busy = true;
     busyText.textContent = label; busyEl.hidden = false;
     try { return await fn(); }
-    catch (e) { toast('Hata: ' + (e && e.message ? e.message : e), 'err'); }
+    catch (e) { toast(t('ov.error', { msg: e && e.message ? e.message : e }), 'err'); }
     finally { S.busy = false; busyEl.hidden = true; }
   }
 
   async function doCopy() {
     commitEditor();
-    await withBusy('Kopyalanıyor…', async () => {
+    await withBusy(t('ov.copying'), async () => {
       await window.noox.copyImage(await canvasPng(renderExport(true)));
       window.noox.close();
     });
@@ -723,7 +736,7 @@
 
   async function doSave() {
     commitEditor();
-    await withBusy('Kaydediliyor…', async () => {
+    await withBusy(t('ov.saving'), async () => {
       const r = await window.noox.saveImage(await canvasPng(renderExport(true)));
       if (r && r.ok) window.noox.close();
     });
@@ -731,16 +744,16 @@
 
   async function doUpload() {
     commitEditor();
-    await withBusy('Yükleniyor…', async () => {
+    await withBusy(t('ov.uploading'), async () => {
       const r = await window.noox.uploadImage(await canvasPng(renderExport(true)));
       if (r && r.ok) window.noox.close();
-      else toast(r && r.error ? r.error : 'Yükleme başarısız.', 'err');
+      else toast(r && r.error ? r.error : t('ov.uploadFailed'), 'err');
     });
   }
 
   async function doGoogle() {
     commitEditor();
-    await withBusy('Google için hazırlanıyor…', async () => {
+    await withBusy(t('ov.lensPreparing'), async () => {
       await window.noox.searchGoogle(await canvasPng(renderExport(true)));
       window.noox.close();
     });
@@ -761,7 +774,7 @@
     S.ocr = { token, lines: [] };
     document.body.classList.add('ocr-mode');
     clipEl.classList.add('scanning');
-    setOcrStatus('Metin okunuyor…', true);
+    setOcrStatus(t('ov.ocrReading'), true);
     showPanels();
 
     try {
@@ -779,12 +792,12 @@
       if (!S.ocr || S.ocr.token !== token) return; // arada çıkıldı
       clipEl.classList.remove('scanning');
       if (!res.ok) { toast(res.error, 'err'); exitOcr(); return; }
-      if (!res.lines.length) { toast('Seçili alanda metin bulunamadı.'); exitOcr(); return; }
+      if (!res.lines.length) { toast(t('ov.ocrNone')); exitOcr(); return; }
       S.ocr.lines = res.lines;
       renderOcrLayer(res.lines, src.width);
-      setOcrStatus(`${res.lines.length} satır bulundu. Metni sürükleyerek seçin.`, false);
+      setOcrStatus(t('ov.ocrFound', { n: res.lines.length }), false);
     } catch (e) {
-      if (S.ocr && S.ocr.token === token) { toast('OCR hatası: ' + (e.message || e), 'err'); exitOcr(); }
+      if (S.ocr && S.ocr.token === token) { toast(t('ov.ocrError', { msg: e.message || e }), 'err'); exitOcr(); }
     }
   }
 
@@ -832,9 +845,9 @@
 
   async function copyOcrSelection() {
     const t = processText(window.getSelection().toString());
-    if (!t) { toast('Önce görüntü üzerinden metin seçin.'); return; }
+    if (!t) { toast(tr('ov.selectFirst')); return; }
     await window.noox.copyText(t);
-    toast('Seçili metin kopyalandı.');
+    toast(tr('ov.selCopied'));
   }
 
   async function translateOcr() {
@@ -849,7 +862,7 @@
     const t = processText(allOcrText());
     if (!t) return;
     await window.noox.copyText(t);
-    toast('Tüm metin kopyalandı.');
+    toast(tr('ov.allCopied'));
   }
 
   document.addEventListener('copy', (e) => { // Ctrl+C, OCR modunda metni kopyalar
@@ -858,7 +871,7 @@
     if (!t) return;
     e.preventDefault();
     e.clipboardData.setData('text/plain', t);
-    toast('Metin kopyalandı.');
+    toast(tr('ov.textCopied'));
   });
 
   // ---------------------------------------------------------------- başlangıç
@@ -894,7 +907,9 @@
     for (const s of data.shots) {
       tmp.width = s.width; tmp.height = s.height;
       let t = performance.now();
-      const img = bgraToImageData(s.bitmap, s.width, s.height);
+      const img = s.format === 'rgba'
+        ? new ImageData(new Uint8ClampedArray(s.bitmap.buffer, s.bitmap.byteOffset, s.width * s.height * 4), s.width, s.height)
+        : bgraToImageData(s.bitmap, s.width, s.height);
       swizzleMs += performance.now() - t; t = performance.now();
       tmp.getContext('2d').putImageData(img, 0, 0);
       putMs += performance.now() - t; t = performance.now();
@@ -904,6 +919,10 @@
     }
     tmp.width = tmp.height = 1;
     window.noox.log('açıldı ' + JSON.stringify({ inner: [innerWidth, innerHeight], union: [U.w, U.h], dpr, scale: S.scale, shots: shotInfo, ms: { ipc: ipcMs, bgraCevirme: Math.round(swizzleMs), putImageData: Math.round(putMs), drawImage: Math.round(drawMs), toplamBoot: Math.round(performance.now() - t0) } }));
+
+    lang = data.lang || lang;
+    I.apply(lang);
+    syncSizeUI();
 
     const cfg = data.settings || {};
     S.strokeSize = cfg.strokeSize || 4; S.fontSize = cfg.fontSize || 22; S.merge = !!cfg.mergeLines;

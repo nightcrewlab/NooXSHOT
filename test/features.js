@@ -14,7 +14,7 @@ shell.openExternal = async (u) => { opened.push(u); };
 app.commandLine.appendSwitch('no-sandbox');
 
 app.whenReady().then(async () => {
-  settings.load(); settings.set({ translateLang: 'tr', mergeLines: false }); ipc.register();
+  settings.load(); settings.set({ language: 'tr', translateLang: 'tr', mergeLines: false }); ipc.register();
   const d = screen.getPrimaryDisplay();
   const back = new BrowserWindow({ x: 0, y: 0, width: d.bounds.width, height: d.bounds.height, frame: false, show: true, backgroundColor: '#fff' });
   await back.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(`<body style="margin:0;background:#fff;font:34px sans-serif;color:#111">

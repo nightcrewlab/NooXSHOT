@@ -4,6 +4,7 @@ const settings = require('./settings');
 const capture = require('./capture');
 const { notifyImportant } = require('./notify');
 const { log } = require('./log');
+const { t } = require('./i18n');
 
 const BARE_OK = /^(F\d{1,2}|PrintScreen|Insert|Scrolllock)$/;
 
@@ -156,10 +157,8 @@ function applyHotkey({ silent = false } = {}) {
   if (!reg && !hooked && !silent) {
     notifyImportant(
       'NooXSHOT',
-      `"${hotkeyLabel(accel)}" kısayolu kaydedilemedi. Başka bir uygulama bu tuşu kullanıyor olabilir.` +
-        (process.platform === 'win32'
-          ? '\nWindows: Ayarlar > Erişilebilirlik > Klavye > "Ekran alıntısını açmak için Print Screen tuşunu kullan" seçeneğini kapatın.'
-          : '')
+      t('hotkey.regFailed', { key: hotkeyLabel(accel) }) +
+        (process.platform === 'win32' ? '\n' + t('hotkey.regFailedWin') : '')
     );
   }
   return reg || hooked;
@@ -167,7 +166,7 @@ function applyHotkey({ silent = false } = {}) {
 
 function setHotkey(accel) {
   if (!isValidAccel(accel)) {
-    return { ok: false, error: 'Tek başına harf veya rakam atanamaz. Ctrl, Alt ya da Shift ekleyin.' };
+    return { ok: false, error: t('hotkey.bare') };
   }
   const prev = settings.get().hotkey;
   globalShortcut.unregisterAll();
@@ -179,7 +178,7 @@ function setHotkey(accel) {
   register(prev);
   return {
     ok: false,
-    error: `"${hotkeyLabel(accel)}" kaydedilemedi; başka bir uygulama bu tuşu kullanıyor olabilir.`
+    error: t('hotkey.taken', { key: hotkeyLabel(accel) })
   };
 }
 

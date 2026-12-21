@@ -1,5 +1,6 @@
 'use strict';
 // Ücretsiz, anonim yükleme servisleri. Birincisi başarısız olursa diğerleri sırayla denenir.
+const { t } = require('./i18n');
 
 const UA = 'NooXSHOT/1.0';
 const TIMEOUT = 60000;
@@ -38,7 +39,7 @@ const SERVICES = {
 };
 
 function check(text) {
-  if (!/^https?:\/\/\S+$/.test(text)) throw new Error(text.slice(0, 120) || 'Geçersiz yanıt');
+  if (!/^https?:\/\/\S+$/.test(text)) throw new Error(text.slice(0, 120) || t('upload.badReply'));
   return text;
 }
 
@@ -52,7 +53,7 @@ async function tryChain(order, buf) {
       lastErr = e;
     }
   }
-  throw new Error('Yükleme başarısız: ' + (lastErr && lastErr.message ? lastErr.message : 'bilinmeyen hata'));
+  throw new Error(t('upload.failed', { msg: lastErr && lastErr.message ? lastErr.message : t('upload.unknown') }));
 }
 
 // Kullanıcının seçtiği servis önce, sonra diğerleri.

@@ -9,6 +9,7 @@ const os = require('os');
 const path = require('path');
 const settings = require('./settings');
 const { log } = require('./log');
+const { t } = require('./i18n');
 
 const TASK = 'NooXSHOT';
 
@@ -85,10 +86,10 @@ function runElevated(file, args) {
   });
 }
 
-const UNSUPPORTED = { ok: false, error: 'Bu özellik yalnızca Windows\'ta kurulu uygulamada (npm run dist) kullanılabilir.' };
+const unsupported = () => ({ ok: false, error: t('admin.unsupported') });
 
 async function enable() {
-  if (!supported()) return UNSUPPORTED;
+  if (!supported()) return unsupported();
   const xmlPath = path.join(os.tmpdir(), 'nooxshot-task.xml');
   const user = `${process.env.USERDOMAIN || os.hostname()}\\${os.userInfo().username}`;
   // schtasks XML dosyasını UTF-16 LE (BOM'lu) bekler
@@ -97,7 +98,7 @@ async function enable() {
   fs.unlink(xmlPath, () => {});
   if (!taskInstalled()) {
     log('yönetici görevi oluşturulamadı (UAC reddedilmiş olabilir)');
-    return { ok: false, error: 'Yönetici izni verilmedi ya da görev oluşturulamadı.' };
+    return { ok: false, error: t('admin.denied') };
   }
   settings.set({ runAsAdmin: true, autoStart: true });
   log('yönetici başlatma görevi oluşturuldu', { exe: process.execPath, user });
@@ -105,9 +106,9 @@ async function enable() {
 }
 
 async function disable() {
-  if (!supported()) return UNSUPPORTED;
+  if (!supported()) return unsupported();
   if (taskInstalled()) await runElevated('schtasks.exe', ['/Delete', '/TN', TASK, '/F']);
-  if (taskInstalled()) return { ok: false, error: 'Görev silinemedi (yönetici izni verilmedi).' };
+  if (taskInstalled()) return { ok: false, error: t('admin.deleteFailed') };
   settings.set({ runAsAdmin: false });
   log('yönetici başlatma görevi kaldırıldı');
   return { ok: true };
@@ -115,10 +116,10 @@ async function disable() {
 
 // Görevi çalıştırarak (UAC sormadan) yönetici yetkili yeni bir örnek başlatır, bu örneği kapatır
 function restartElevated() {
-  if (!supported()) return UNSUPPORTED;
-  if (isElevated()) return { ok: false, error: 'NooXSHOT zaten yönetici olarak çalışıyor.' };
+  if (!supported()) return unsupported();
+  if (isElevated()) return { ok: false, error: t('admin.already') };
   if (!taskInstalled()) {
-    return { ok: false, error: 'Önce "Windows açılışında yönetici olarak başlat" seçeneğini açın (bir kez onay gerekir).' };
+    return { ok: false, error: t('admin.needTask') };
   }
   spawn('cmd.exe', ['/c', `ping -n 3 127.0.0.1 >nul & schtasks /Run /TN ${TASK}`], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
   log('yönetici olarak yeniden başlatılıyor');

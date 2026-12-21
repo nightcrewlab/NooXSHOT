@@ -3,6 +3,7 @@ const { BrowserWindow } = require('electron');
 const path = require('path');
 const paths = require('./paths');
 const system = require('./system');
+const { t } = require('./i18n');
 
 let win = null;
 
@@ -18,7 +19,7 @@ function open() {
     height: 800,
     minWidth: 480,
     minHeight: 560,
-    title: 'NooXSHOT Ayarlar',
+    title: t('settings.windowTitle'),
     backgroundColor: '#0e1016',
     icon: path.join(paths.assets, 'icon.png'),
     autoHideMenuBar: true,
@@ -41,4 +42,8 @@ function open() {
   });
 }
 
-module.exports = { open };
+const isOpen = () => !!(win && !win.isDestroyed());
+const send = (channel, data) => { if (isOpen()) win.webContents.send(channel, data); };
+const setTitle = () => { if (isOpen()) win.setTitle(t('settings.windowTitle')); };
+
+module.exports = { open, isOpen, send, setTitle };

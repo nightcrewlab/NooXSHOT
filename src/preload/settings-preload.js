@@ -12,5 +12,8 @@ contextBridge.exposeInMainWorld('noox', {
   adminSet: (on) => ipcRenderer.invoke('admin:set', on),
   adminRestart: () => ipcRenderer.invoke('admin:restart'),
   revealLog: () => ipcRenderer.invoke('log:reveal'),
-  captureNow: () => ipcRenderer.invoke('capture:start')
+  captureNow: () => ipcRenderer.invoke('capture:start'),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdateState: (cb) => ipcRenderer.on('update:state', (_e, st) => cb(st))
 });
