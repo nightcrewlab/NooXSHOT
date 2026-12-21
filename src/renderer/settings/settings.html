@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
-  <title>NooXSHOT Ayarlar</title>
+  <title>NooXSHOT</title>
   <link rel="stylesheet" href="settings.css">
 </head>
 <body>
@@ -11,112 +11,134 @@
     <img class="logo" src="../../../assets/icon.png" alt="">
     <div class="titles">
       <h1>NooXSHOT</h1>
-      <p id="ver">Ayarlar</p>
+      <p id="ver" data-i18n="settings.subtitle"></p>
     </div>
   </header>
 
   <main>
     <section class="card">
-      <h2>Kısayol</h2>
-      <p class="desc">Ekran görüntüsü almayı başlatan tuş. Başka bir uygulama odakta olsa bile her zaman dinlenir.</p>
+      <h2 data-i18n="settings.hotkey"></h2>
+      <p class="desc" data-i18n="settings.hotkeyDesc"></p>
       <div class="row">
         <button id="hk" class="hk" type="button">PrintScreen</button>
-        <button id="hk-reset" class="link" type="button">Varsayılana dön</button>
+        <button id="hk-reset" class="link" type="button" data-i18n="settings.hotkeyReset"></button>
       </div>
       <p id="hk-msg" class="msg" hidden></p>
       <label class="switch">
-        <span>Gelişmiş tuş dinleme (oyunlar için)<small>Kısayolu klavye kancasıyla da dinler. Print Screen'in bazı oyunlarda çalışmamasını çözebilir. Oyunun anti-hile yazılımı şikayet ederse kapat.</small></span>
+        <span><span data-i18n="settings.hook"></span><small data-i18n="settings.hookDesc"></small></span>
         <input id="hook" type="checkbox"><i></i>
       </label>
-      <p class="desc" style="margin-top:12px">Kısayol bir yerde çalışmıyorsa günlük dosyası nedenini gösterir. <button id="log" class="link" type="button">Günlük dosyasını göster</button></p>
+      <p class="desc" style="margin-top:12px"><span data-i18n="settings.logDesc"></span> <button id="log" class="link" type="button" data-i18n="settings.logShow"></button></p>
     </section>
 
     <section class="card">
-      <h2>Genel</h2>
+      <h2 data-i18n="settings.general"></h2>
+      <label class="field">
+        <span data-i18n="settings.language"></span>
+        <select id="language">
+          <option value="auto" data-i18n="settings.languageAuto"></option>
+          <option value="tr">Türkçe</option>
+          <option value="en">English</option>
+        </select>
+      </label>
       <label class="switch">
-        <span>Bilgisayar açıldığında otomatik başlat<small id="auto-note"></small></span>
+        <span><span data-i18n="settings.autostart"></span><small id="auto-note"></small></span>
         <input id="auto" type="checkbox"><i></i>
       </label>
       <label class="switch">
-        <span>Bildirimleri göster<small>Kapalıyken "kopyalandı", "kaydedildi" gibi bildirimler gelmez. Hatalar ve yapman gereken adımlar yine gösterilir.</small></span>
+        <span><span data-i18n="settings.notify"></span><small data-i18n="settings.notifyDesc"></small></span>
         <input id="notify" type="checkbox"><i></i>
       </label>
     </section>
 
     <section class="card">
-      <h2>Ekran</h2>
+      <h2 data-i18n="settings.screen"></h2>
       <label class="switch">
-        <span>Tüm monitörleri yakala<small>Açıkken tüm ekranlar birlikte dondurulur; seçimi herhangi bir monitörde veya iki monitöre yayarak yapabilirsin. Kapalıyken yalnızca imlecin olduğu monitör alınır.</small></span>
+        <span><span data-i18n="settings.allmon"></span><small data-i18n="settings.allmonDesc"></small></span>
         <input id="allmon" type="checkbox"><i></i>
       </label>
     </section>
 
     <section class="card">
-      <h2>Yönetici yetkisi (oyunlar için)</h2>
-      <p class="desc">Oyun ya da başlatıcısı yönetici olarak çalışıyorsa Windows, tuşları yetkisi düşük uygulamalara iletmez; Print Screen bu yüzden çalışmaz. Bu seçenek NooXSHOT'u Windows açılışında yönetici yetkisiyle başlatır (Görev Zamanlayıcı ile, her açılışta onay sormadan).</p>
+      <h2 data-i18n="settings.admin"></h2>
+      <p class="desc" data-i18n="settings.adminDesc"></p>
       <p id="admin-status" class="desc" style="color:var(--text)"></p>
       <label class="switch">
-        <span>Windows açılışında yönetici olarak başlat<small>Açarken bir kez Windows onayı (UAC) istenir.</small></span>
+        <span><span data-i18n="settings.adminSwitch"></span><small data-i18n="settings.adminSwitchDesc"></small></span>
         <input id="admin" type="checkbox"><i></i>
       </label>
       <div class="row" style="margin-top:12px">
-        <button id="admin-restart" class="link" type="button">Şimdi yönetici olarak yeniden başlat</button>
+        <button id="admin-restart" class="link" type="button" data-i18n="settings.adminRestart"></button>
       </div>
       <p id="admin-msg" class="msg" hidden></p>
-      <p class="desc" style="margin-top:12px">Güvenlik notu: yönetici yetkisiyle çalışan bir uygulamanın klasörüne yazabilen bir program bu yetkiyi kötüye kullanabilir. Yalnızca oyunlarda gerçekten gerekiyorsa aç.</p>
+      <p class="desc" style="margin-top:12px" data-i18n="settings.adminNote"></p>
     </section>
 
     <section class="card">
-      <h2>OCR (metin okuma)</h2>
+      <h2 data-i18n="settings.ocr"></h2>
       <label class="field">
-        <span>Dil</span>
+        <span data-i18n="settings.ocrLang"></span>
         <select id="lang">
-          <option value="tur+eng">Türkçe + İngilizce (çevrimdışı)</option>
-          <option value="tur">Türkçe (çevrimdışı)</option>
-          <option value="eng">İngilizce (çevrimdışı)</option>
-          <option value="tur+eng+deu">Türkçe + İngilizce + Almanca (indirme gerekir)</option>
-          <option value="rus">Rusça (indirme gerekir)</option>
-          <option value="ara">Arapça (indirme gerekir)</option>
-          <option value="jpn">Japonca (indirme gerekir)</option>
-          <option value="kor">Korece (indirme gerekir)</option>
-          <option value="chi_sim">Çince, basitleştirilmiş (indirme gerekir)</option>
+          <option value="tur+eng" data-i18n="settings.ocr.tur+eng"></option>
+          <option value="tur" data-i18n="settings.ocr.tur"></option>
+          <option value="eng" data-i18n="settings.ocr.eng"></option>
+          <option value="tur+eng+deu" data-i18n="settings.ocr.tur+eng+deu"></option>
+          <option value="rus" data-i18n="settings.ocr.rus"></option>
+          <option value="ara" data-i18n="settings.ocr.ara"></option>
+          <option value="jpn" data-i18n="settings.ocr.jpn"></option>
+          <option value="kor" data-i18n="settings.ocr.kor"></option>
+          <option value="chi_sim" data-i18n="settings.ocr.chi_sim"></option>
         </select>
       </label>
       <label class="field">
-        <span>Çeviri hedef dili</span>
+        <span data-i18n="settings.tlang"></span>
         <select id="tlang">
-          <option value="tr">Türkçe</option><option value="en">İngilizce</option><option value="de">Almanca</option>
-          <option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="it">İtalyanca</option>
-          <option value="pt">Portekizce</option><option value="ru">Rusça</option><option value="ar">Arapça</option>
-          <option value="ja">Japonca</option><option value="ko">Korece</option><option value="zh-CN">Çince (basitleştirilmiş)</option>
+          <option value="tr" data-i18n="lang.tr"></option><option value="en" data-i18n="lang.en"></option><option value="de" data-i18n="lang.de"></option>
+          <option value="fr" data-i18n="lang.fr"></option><option value="es" data-i18n="lang.es"></option><option value="it" data-i18n="lang.it"></option>
+          <option value="pt" data-i18n="lang.pt"></option><option value="ru" data-i18n="lang.ru"></option><option value="ar" data-i18n="lang.ar"></option>
+          <option value="ja" data-i18n="lang.ja"></option><option value="ko" data-i18n="lang.ko"></option><option value="zh-CN" data-i18n="lang.zh-CN"></option>
         </select>
       </label>
       <label class="switch">
-        <span>Satırları birleştir (varsayılan)<small>Açıkken kopyalanan metindeki satır sonları kaldırılır.</small></span>
+        <span><span data-i18n="settings.merge"></span><small data-i18n="settings.mergeDesc"></small></span>
         <input id="merge" type="checkbox"><i></i>
       </label>
     </section>
 
     <section class="card">
-      <h2>Görsel yükleme</h2>
+      <h2 data-i18n="settings.upload"></h2>
       <label class="field">
-        <span>Öncelikli servis</span>
+        <span data-i18n="settings.uploadService"></span>
         <select id="upload">
-          <option value="catbox">Catbox (kalıcı bağlantı)</option>
-          <option value="litterbox">Litterbox (24 saat sonra silinir)</option>
-          <option value="uguu">Uguu (kısa ömürlü)</option>
+          <option value="catbox" data-i18n="settings.upload.catbox"></option>
+          <option value="litterbox" data-i18n="settings.upload.litterbox"></option>
+          <option value="uguu" data-i18n="settings.upload.uguu"></option>
         </select>
       </label>
       <label class="switch">
-        <span>Yükleme bitince bağlantıyı tarayıcıda aç<small>Bağlantı her zaman panoya da kopyalanır.</small></span>
+        <span><span data-i18n="settings.openup"></span><small data-i18n="settings.openupDesc"></small></span>
         <input id="openup" type="checkbox"><i></i>
       </label>
-      <p class="desc">Yüklenen görseller bağlantıyı bilen herkes tarafından açılabilir. Seçilen servis çalışmazsa diğerleri otomatik denenir; süreli bir servis seçiliyken kalıcı Catbox'a geçilmez.</p>
+      <p class="desc" data-i18n="settings.uploadNote"></p>
     </section>
 
-    <button id="capture" class="primary" type="button">Şimdi ekran görüntüsü al</button>
+    <section class="card">
+      <h2 data-i18n="settings.updates"></h2>
+      <label class="switch">
+        <span><span data-i18n="settings.autoUpdate"></span><small data-i18n="settings.autoUpdateDesc"></small></span>
+        <input id="autoupdate" type="checkbox"><i></i>
+      </label>
+      <p id="up-status" class="desc" style="color:var(--text);margin-top:12px"></p>
+      <div class="row">
+        <button id="up-check" class="link" type="button" data-i18n="settings.updateCheck"></button>
+        <button id="up-install" class="link" type="button" data-i18n="settings.updateInstall" hidden></button>
+      </div>
+    </section>
+
+    <button id="capture" class="primary" type="button" data-i18n="settings.captureNow"></button>
   </main>
 
+  <script src="../../i18n/index.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ const log = (...a) => console.log('[smoke]', ...a);
 app.commandLine.appendSwitch('no-sandbox');
 app.whenReady().then(async () => {
   settings.load();
+  settings.set({ language: 'tr' }); // testler Türkçe metinleri arar
   ipc.register();
 
   // Ekranda yakalanacak içerik: Türkçe metin

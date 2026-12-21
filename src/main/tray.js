@@ -7,6 +7,8 @@ const system = require('./system');
 const capture = require('./capture');
 const settingsWindow = require('./settingsWindow');
 const logger = require('./log');
+const updater = require('./updater');
+const { t } = require('./i18n');
 
 let tray = null;
 
@@ -19,10 +21,10 @@ function refresh() {
     Menu.buildFromTemplate([
       { label: `NooXSHOT  (${label})`, enabled: false },
       { type: 'separator' },
-      { label: 'Ekran görüntüsü al', click: () => capture.start({ delay: 200 }) },
-      { label: 'Ayarlar', click: () => settingsWindow.open() },
+      { label: t('tray.capture'), click: () => capture.start({ delay: 200 }) },
+      { label: t('tray.settings'), click: () => settingsWindow.open() },
       {
-        label: s.runAsAdmin ? 'Açılışta yönetici olarak başlıyor (Ayarlar\'dan değiştirin)' : 'Bilgisayar açıldığında başlat',
+        label: s.runAsAdmin ? t('tray.autostartAdmin') : t('tray.autostart'),
         type: 'checkbox',
         enabled: !s.runAsAdmin,
         checked: !!s.autoStart,
@@ -31,11 +33,19 @@ function refresh() {
           system.applyAutoStart();
         }
       },
-      { label: 'Günlük dosyasını göster', click: () => shell.showItemInFolder(logger.file()) },
+      { label: t('tray.log'), click: () => shell.showItemInFolder(logger.file()) },
+      updateItem(),
       { type: 'separator' },
-      { label: 'Çıkış', click: () => app.quit() }
+      { label: t('tray.quit'), click: () => app.quit() }
     ])
   );
+}
+
+// Güncelleme indirildiyse menüde hemen kurma seçeneği, yoksa elle denetleme
+function updateItem() {
+  const st = updater.state();
+  if (st.status === 'ready') return { label: t('tray.updateReady', { version: st.version }), click: () => updater.installNow() };
+  return { label: t('tray.update'), enabled: app.isPackaged && st.status !== 'checking' && st.status !== 'downloading', click: () => updater.check({ manual: true }) };
 }
 
 function create() {

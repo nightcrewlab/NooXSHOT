@@ -1,111 +1,198 @@
+<div align="center">
+
+<img src="assets/icon.png" width="96" alt="NooXSHOT logo">
+
 # NooXSHOT
 
-Sistem tepsisinde çalışan, **Lightshot tarzı** hızlı ekran görüntüsü aracı. `Print Screen` tuşuna bas, ekran donsun, bir alan seç; üzerine yaz, çiz, görseldeki yazıyı kopyala, kaydet ya da yükle.
+**A fast, Lightshot-style screenshot tool that lives in your system tray.**
+Press `Print Screen`, the screen freezes, drag an area, then annotate, blur, read the text (OCR), copy, save or upload.
 
-Node.js + Electron ile yazıldı. Modern koyu tema, kompakt ve sade arayüz.
+[![Latest release](https://img.shields.io/github/v/release/nightcrewlab/NooXSHOT?style=flat-square&color=7c5cff)](https://github.com/nightcrewlab/NooXSHOT/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/nightcrewlab/NooXSHOT/total?style=flat-square&color=22d3ee)](https://github.com/nightcrewlab/NooXSHOT/releases)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-5b8cff?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](#license)
 
-## Özellikler
+**English** · [Türkçe](README.tr.md)
 
-- **Sistem tepsisinde çalışır**, pencere açmaz. Tepsi simgesine tıklamak da ekran görüntüsü başlatır.
-- **Her zaman dinlenen kısayol:** varsayılan `Print Screen`. Başka bir uygulama odakta olsa bile çalışır. Tepsi menüsü > **Ayarlar** bölümünden istediğin tuşa değiştirilebilir.
-- **Bilgisayar açıldığında otomatik başlar** (kurulu sürümde; ayarlardan kapatılabilir).
-- **Lightshot gibi alan seçimi:** ekran o anda donar, sürükleyerek alan seçersin. Seçimi taşıyabilir, 8 tutamaçtan yeniden boyutlandırabilirsin.
-- **Çoklu monitör:** tüm monitörler birlikte dondurulur. Seçimi istediğin monitörde ya da iki monitöre yayarak yapabilirsin. Ayarlardan yalnızca imlecin olduğu monitöre geçilebilir.
-- **Düzenleme araçları:** serbest çizim, fosforlu kalem, çizgi, ok, dikdörtgen, elips ve **birden fazla metin kutusu**. Renk (8 hazır renk + özel renk), kalınlık ve yazı boyutu ayarlanır. Geri al / yinele desteklenir.
-- **Bulanıklaştır / sansür aracı:** şifre, kullanıcı adı gibi alanları yüklemeden önce pikselleştirir. Piksellenen alan geri döndürülemez; kalınlık ayarı blok boyutunu belirler.
-- **Renk seçici:** ekranın herhangi bir yerinde büyüteçle pikseli gösterir, tıklayınca HEX kodunu (`#2B6CFF`) panoya kopyalar.
-- **Google'da görselle ara:** seçimi geçici olarak yükler ve Google Lens'te açar.
-- **OCR'da çeviri:** okunan metni (seçili kısmı ya da tamamını) Google Çeviri'de açar. Hedef dil ayarlardan seçilir; çok uzun metin panoya kopyalanır, çeviri kutusuna yapıştırman istenir.
-- **Ücretsiz görsel sitesine yükle:** bağlantı otomatik panoya kopyalanır.
-- **OCR (metin okuma):** seçili alandaki yazıyı okur. Bulunan her satır, iPhone'daki Canlı Metin gibi hafifçe vurgulanır. Ya **Tümünü kopyala** ya da görsel üzerinden normal metin seçer gibi **sürükleyerek seç**. **Satırları birleştir** açıksa satır sonları kaldırılarak tek parça kopyalanır, kapalıysa satırlar korunur. Türkçe + İngilizce dil verisi uygulamayla birlikte gelir (çevrimdışı çalışır).
-- **Kaydet** butonu klasör/dosya seçim penceresi açar (PNG veya JPEG). **Kopyala** butonu görüntüyü yalnızca panoya alır, dosya oluşturmaz.
+[**⬇ Download for Windows**](https://github.com/nightcrewlab/NooXSHOT/releases/latest)
 
-## Kurulum
+<img src="docs/screenshots/annotate.png" alt="NooXSHOT: annotating a screenshot with a box, highlighter, arrow, text and blur" width="900">
 
-Gereksinim: [Node.js](https://nodejs.org) 20 veya üzeri.
+</div>
+
+## Why NooXSHOT?
+
+- **Instant.** The selection window is pre-loaded in the background and the screen is grabbed natively, so the freeze appears right after you press the key, even while a game is running.
+- **Everything in one bar.** Draw, highlight, blur passwords, pick colors, read text, translate, search with Google Lens, copy, save or upload without opening another app.
+- **Works offline.** OCR runs fully on your PC (English and Turkish data are bundled).
+- **Stays up to date by itself.** New versions are pulled from GitHub Releases and installed silently in the background.
+- **English and Turkish** interface, switchable at any time.
+- **Free and open source** (MIT).
+
+## Features
+
+- **Lives in the system tray** and opens no window. Clicking the tray icon also starts a screenshot.
+- **Always-listening shortcut:** `Print Screen` by default. It works even when another app is focused. Change it under tray menu > **Settings**.
+- **Starts with Windows** (installed version; can be turned off in settings).
+- **Lightshot-like area selection:** the screen freezes and you drag to select. Move the selection or resize it from 8 handles.
+- **Multi-monitor:** all monitors freeze together. Select on any monitor or across two. Settings can limit it to the monitor under the cursor.
+- **Annotation tools:** freehand pen, highlighter, line, arrow, rectangle, ellipse and **multiple text boxes**. Color (8 presets + custom), thickness and font size. Undo / redo.
+- **Blur / redact tool:** pixelates passwords, usernames and other private areas before you share. Pixelation can't be reversed; thickness sets the block size.
+- **Color picker:** shows the pixel under a magnifier anywhere on the screen; click to copy its HEX code (`#2B6CFF`).
+- **Search with Google Lens:** uploads the selection temporarily and opens it in Google Lens.
+- **OCR (text recognition):** reads the text in the selection. Every detected line is softly highlighted, like Live Text on iPhone. Either **Copy all**, or **drag over the image** to select text like normal text. **Join lines** removes line breaks when copying. English + Turkish language data ship with the app (works offline); other languages download on first use.
+- **Translate OCR text:** opens the read text (selection or all) in Google Translate in the language you choose.
+- **Upload to a free image host:** the link is copied to the clipboard automatically.
+- **Save** opens a save dialog (PNG or JPEG). **Copy** puts the image on the clipboard only, no file is created.
+- **Administrator mode for games:** if a game runs as administrator and swallows `Print Screen`, NooXSHOT can start elevated at login (one UAC prompt, then none).
+- **Silent auto-update** from GitHub Releases.
+- **Interface language:** English or Turkish (follows the system language by default).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/ocr.png" alt="OCR mode with detected lines highlighted"><br><sub><b>OCR</b>: every line is detected and selectable like normal text. Copy, join lines or translate.</sub></td>
+    <td width="50%"><img src="docs/screenshots/select.png" alt="Area selection with the toolbar"><br><sub><b>Select</b>: the screen freezes, drag an area and the tools appear next to it.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/color-picker.png" alt="Color picker magnifier showing a HEX code"><br><sub><b>Color picker</b>: magnifier with HEX and RGB; click to copy.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings window"><br><sub><b>Settings</b>: shortcut, language, monitors, admin mode, OCR, upload and updates.</sub></td>
+  </tr>
+</table>
+
+## Installation
+
+### Download (recommended)
+
+1. Go to the [latest release](https://github.com/nightcrewlab/NooXSHOT/releases/latest).
+2. Download `NooXSHOT-Setup-x.y.z.exe` and run it. Installation is one click and needs no administrator rights.
+3. NooXSHOT appears in the tray. Press `Print Screen` to try it.
+
+From then on, updates arrive automatically and silently.
+
+> Windows SmartScreen may warn about an unknown publisher because the installer isn't code-signed. Click **More info > Run anyway**.
+
+### Run from source
+
+Requires [Node.js](https://nodejs.org) 20 or later.
 
 ```bash
+git clone https://github.com/nightcrewlab/NooXSHOT.git
+cd NooXSHOT
 npm install
 npm start
 ```
 
-Uygulama tepsiye yerleşir. `Print Screen` tuşuna basarak dene.
+The app goes to the tray. Press `Print Screen` to try it. In development mode (`npm start`), start-with-Windows and auto-update are inactive because they only make sense in the installed app.
 
-## Windows için kurulum paketi
+### Build the Windows installer
+
+Double-click **`Paketle.bat`**, or run:
 
 ```bash
 npm run dist
 ```
 
-`dist/` klasöründe bir kurulum dosyası (`NooXSHOT Setup x.y.z.exe`) oluşur. Kurduktan sonra uygulama **bilgisayar açıldığında otomatik başlar**. Geliştirme modunda (`npm start`) otomatik başlatma devreye girmez, çünkü yalnızca kurulu uygulamada anlamlıdır.
+The `dist/` folder will contain `NooXSHOT-Setup-x.y.z.exe`, its `.blockmap` and `latest.yml`. Nothing is uploaded anywhere.
 
-## Kullanım
+## Usage
 
-| İşlem | Nasıl |
+| Action | How |
 | --- | --- |
-| Ekran görüntüsü başlat | `Print Screen` (ya da ayarladığın tuş), tepsi simgesine tıklama |
-| Alan seç | Sürükle. Çift tıklama tüm ekranı seçer |
-| Seçimi taşı / boyutlandır | İçinden sürükle / tutamaçlardan sürükle. Ok tuşları 1 px, `Shift` + ok 10 px kaydırır |
-| Araç değiştir | `V` taşı, `P` kalem, `M` fosforlu, `L` çizgi, `A` ok, `R` dikdörtgen, `E` elips, `T` metin |
-| Düz çizgi / kare / daire | Çizerken `Shift` basılı tut |
-| Metin kutusu ekle | `T` ile boş bir yere tıkla, yaz. Başka yere tıklayınca yenisi açılır. `Ctrl+Enter` veya `Esc` bitirir |
-| Metni düzenle / taşı | Metin aracıyla metne tıkla (düzenle) ya da sürükle (taşı). Metni silince kutu kalkar |
-| Bulanıklaştır | `B`, sansürlenecek alanı sürükleyerek çiz |
-| Renk seçici | `I`, ekranda gez, tıklayınca HEX kopyalanır. `Esc` aracı bırakır |
-| Geri al / yinele | `Ctrl+Z` / `Ctrl+Y` |
-| Panoya kopyala | `Ctrl+C` veya **Kopyala** |
-| Kaydet | `Ctrl+S` veya **Kaydet** |
-| OCR | **OCR** butonu. Metin üzerinden sürükleyerek seç, `Ctrl+C` ile kopyala; `Ctrl+A` hepsini seçer |
-| İptal | `Esc` (ya da kısayola tekrar bas) |
+| Start a screenshot | `Print Screen` (or your shortcut), or click the tray icon |
+| Select an area | Drag. Double-click selects the whole screen |
+| Move / resize selection | Drag inside / drag the handles. Arrow keys move 1 px, `Shift` + arrow 10 px |
+| Switch tool | `V` move, `P` pen, `M` highlighter, `L` line, `A` arrow, `R` rectangle, `E` ellipse, `T` text |
+| Straight line / square / circle | Hold `Shift` while drawing |
+| Add a text box | Press `T`, click an empty spot, type. Click elsewhere to start another. `Ctrl+Enter` or `Esc` finishes |
+| Edit / move text | With the text tool, click text to edit or drag to move. Deleting all the text removes the box |
+| Blur | `B`, then drag over the area to redact |
+| Color picker | `I`, hover the screen, click to copy the HEX. `Esc` leaves the tool |
+| Undo / redo | `Ctrl+Z` / `Ctrl+Y` |
+| Copy to clipboard | `Ctrl+C` or **Copy** |
+| Save | `Ctrl+S` or **Save** |
+| OCR | **OCR** button. Drag over the text to select, `Ctrl+C` to copy; `Ctrl+A` selects all |
+| Cancel | `Esc` (or press the shortcut again) |
 
-## Ayarlar
+## Settings
 
-Tepsi simgesine sağ tıkla > **Ayarlar**:
+Right-click the tray icon > **Settings**:
 
-- **Kısayol:** butona tıkla, yeni tuşa (veya kombinasyona) bas. Tek başına harf/rakam atanamaz; `Ctrl`, `Alt` veya `Shift` eklemelisin. `F1`–`F24`, `Print Screen`, `Insert` tek başına kullanılabilir.
-- **Başlangıçta çalıştır:** aç / kapat.
-- **Bildirimleri göster:** kapalıyken "kopyalandı", "kaydedildi" gibi bildirimler gelmez. Hatalar ve yapman gereken adımlar (örneğin panodan yapıştırma) yine gösterilir.
-- **OCR dili:** Türkçe + İngilizce varsayılandır. Diğer diller ilk kullanımda internetten indirilir.
-- **Satırları birleştir:** OCR'da varsayılan davranış (seçim ekranında da değiştirilebilir).
-- **Yükleme bitince bağlantıyı aç:** açıkken yüklenen görselin bağlantısı otomatik tarayıcıda açılır (bağlantı her durumda panoya da kopyalanır).
-- **Çeviri hedef dili:** OCR'daki **Çevir** düğmesinin kullanacağı dil.
-- **Windows açılışında yönetici olarak başlat:** oyun ya da başlatıcısı yönetici olarak çalıştığı için Print Screen çalışmıyorsa kullan. Bir kez Windows onayı (UAC) ister, sonra Görev Zamanlayıcı ile her açılışta onay sormadan yönetici yetkisiyle başlar. **Şimdi yönetici olarak yeniden başlat** bağlantısı bunu hemen denemeni sağlar. Yalnızca Windows'ta kurulu (`npm run dist`) uygulamada çalışır. Güvenlik notu: yönetici yetkili uygulamanın kurulu olduğu klasöre yazabilen bir program bu yetkiyi kötüye kullanabilir; yalnızca gerekiyorsa aç.
-- **Yükleme servisi:** Catbox (kalıcı), Litterbox (24 saat) veya Uguu. Biri çalışmazsa diğerleri otomatik denenir; süreli bir servis seçiliyken kalıcı Catbox'a geçilmez.
+- **Shortcut:** click the button and press a new key (or combination). A single letter or number isn't allowed; add `Ctrl`, `Alt` or `Shift`. `F1`–`F24`, `Print Screen` and `Insert` work on their own.
+- **Advanced key listening (for games):** also listens with a keyboard hook, which fixes `Print Screen` in some games. Turn it off if a game's anti-cheat complains.
+- **Language:** Automatic (system language), English or Türkçe. Applies instantly.
+- **Start automatically with Windows:** on / off.
+- **Show notifications:** when off, "copied" and "saved" notifications are hidden. Errors and steps you need to take still show.
+- **Capture all monitors:** freeze every screen, or only the one under the cursor.
+- **Start as administrator at Windows login:** use this if `Print Screen` doesn't work because a game or its launcher runs as administrator. Asks for Windows approval (UAC) once, then starts elevated at every login via Task Scheduler without prompting. **Restart as administrator now** lets you try it right away. Security note: a program that can write to the folder of an elevated app could misuse that permission; only enable it if you need it.
+- **OCR language:** Turkish + English by default. Other languages download on first use.
+- **Translate to:** the language the OCR **Translate** button uses.
+- **Join lines:** default OCR copy behaviour (can also be switched on the selection screen).
+- **Upload service:** Catbox (permanent), Litterbox (24 hours) or Uguu. If one fails, the others are tried; with a temporary service selected it never falls back to permanent Catbox.
+- **Open the link in the browser after upload.**
+- **Update automatically and silently:** on by default. **Check now** checks manually.
 
-Ayarlar kullanıcı klasöründe `settings.json` olarak saklanır (Windows: `%APPDATA%\NooXSHOT`).
+<img src="docs/screenshots/settings-bottom.png" alt="OCR, upload and update settings" width="420">
 
-## Proje yapısı
+Settings are stored in `settings.json` in your user folder (Windows: `%APPDATA%\NooXSHOT`).
+
+## Automatic updates
+
+NooXSHOT checks [GitHub Releases](https://github.com/nightcrewlab/NooXSHOT/releases) about 45 seconds after start and then every 4 hours. When a newer version exists:
+
+1. It downloads in the background (only the changed parts when possible).
+2. It waits until you're not using the app (no open selection screen or settings window, and at least a minute since your last screenshot).
+3. It installs **silently**, with no installer window, and NooXSHOT starts again on its own.
+
+You can turn this off in **Settings > Updates**, check manually with **Check now**, or use **Check for updates** in the tray menu. A downloaded update is also installed when you quit the app.
+
+### Publishing a release (for maintainers)
+
+1. Raise `version` in `package.json` (for example `1.2.0` → `1.3.0`).
+2. Run `Paketle.bat`.
+3. Create a GitHub release with the tag `v` + version (for example `v1.3.0`) and upload **all three** files from `dist/`: `NooXSHOT-Setup-x.y.z.exe`, `NooXSHOT-Setup-x.y.z.exe.blockmap` and `latest.yml`.
+
+Installed copies pick it up on their next check. Versions older than 1.2.0 have no updater, so they need a one-time manual install of 1.2.0 or later.
+
+## Project structure
 
 ```
-noox-shot/
-├── assets/                 İkonlar (SVG kaynak + PNG/ICO) ve OCR dil verisi (tessdata)
-├── scripts/make-icons.js   SVG'lerden PNG/ICO üretir (npm run icons)
+NooXSHOT/
+├── assets/                 Icons (SVG source + PNG/ICO) and OCR language data (tessdata)
+├── docs/screenshots/       Images used in this README
+├── scripts/
+│   ├── make-icons.js       Builds PNG/ICO from the SVGs (npm run icons)
+│   └── readme-shots.js     Regenerates the README screenshots
 ├── src/
-│   ├── main/               Ana süreç: tepsi, kısayol, yakalama, OCR, yükleme, ayarlar
-│   ├── preload/            Güvenli köprüler (contextIsolation)
+│   ├── i18n/               English and Turkish strings (shared by all windows)
+│   ├── main/               Main process: tray, hotkey, capture, OCR, upload, settings, updater
+│   ├── preload/            Secure bridges (contextIsolation)
 │   └── renderer/
-│       ├── overlay/        Seçim ve düzenleme ekranı
-│       └── settings/       Ayarlar penceresi
-└── test/                   Başsız testler: smoke.js (tüm akış), multimonitor.js, features.js
+│       ├── overlay/        Selection and editing screen
+│       └── settings/       Settings window
+├── test/                   Headless tests: smoke.js, features.js, multimonitor.js, latency.js, updater.js
+└── Paketle.bat             One-click Windows build (no publishing)
 ```
 
-## Sorun giderme
+## Troubleshooting
 
-- **Print Screen çalışmıyor / "kısayol kaydedilemedi" bildirimi:** Windows 11'de Ekran Alıntısı Aracı bu tuşu üstlenebilir. *Ayarlar > Erişilebilirlik > Klavye > "Ekran alıntısını açmak için Print Screen tuşunu kullan"* seçeneğini kapat, sonra NooXSHOT'u yeniden başlat. Alternatif olarak ayarlardan farklı bir tuş seç.
-- **Oyunlarda Print Screen çalışmıyor:** Kısayol iki yöntemle dinlenir (Windows kısayol kaydı + klavye kancası); ayarlardaki **Gelişmiş tuş dinleme** seçeneği varsayılan olarak açıktır. Yine de tetiklenmiyorsa:
-  1. Oyun ya da başlatıcısı **yönetici olarak** çalışıyorsa Windows, normal yetkili uygulamalara tuşları iletmez. Ayarlar > **Yönetici yetkisi** bölümünden NooXSHOT'u da yönetici olarak başlat (ya da `NooXSHOT.exe`'ye sağ tık > *Yönetici olarak çalıştır*).
-  2. Anti-hile yazılımı olan oyunlarda klavye kancası engellenebilir; bu durumda ayarlardan **Gelişmiş tuş dinleme**yi kapat ve farklı bir kısayol dene.
-  3. Tuşa basınca ne olduğunu görmek için tepsi menüsü > **Günlük dosyasını göster**. `kısayol tetiklendi` satırı yoksa tuş uygulamaya hiç ulaşmıyordur; satır var ama pencere görünmüyorsa günlükteki `seçim ekranı gösterildi` satırı pencerenin boyutunu ve odağını gösterir.
-- **Özel (exclusive) tam ekran oyunlar:** oyun ekranı bu modda dışarıdan alınamayabilir ve seçim penceresi oyunun üstüne çıkamayabilir; oyunu pencereli/çerçevesiz tam ekran moduna al.
-- **Seçim ekranı geç açılıyor:** NooXSHOT seçim penceresini arka planda hazır bekletir (yaklaşık 100 MB ek bellek) ve ekran görüntüsünü sıkıştırmadan aktarır. Yine de yavaşsa tepsi menüsü > **Günlük dosyasını göster** içindeki son `seçim ekranı gösterildi` satırına bak: `yakalama` (Windows'tan ekranı alma), `ekranaGonderme` (veriyi pencereye aktarma), `renderer` (çizim) ve `toplam` sürelerini milisaniye olarak verir. En büyük pay genellikle `yakalama`dadır; oyun ekran kartını doldururken Windows ekranı geç verir.
-- **Birden fazla monitör:** varsayılan olarak hepsi yakalanır. Farklı ölçekli (DPI) monitörlerde seçim ekranı kayarsa ayarlardan "Tüm monitörleri yakala" seçeneğini kapat.
-- **OCR yavaş:** çok büyük alanlarda birkaç saniye sürebilir. Küçük alan seçmek hızlandırır.
-- **Google'da ara / yükle çalışmıyor:** bu özellikler üçüncü taraf ücretsiz servislere bağlıdır. Servis kapalıysa arama için görsel panoya kopyalanır ve Lens sayfası açılır; `Ctrl+V` ile yapıştırabilirsin.
+- **Print Screen doesn't work / "could not register the shortcut":** on Windows 11 the Snipping Tool can take over this key. Go to *Settings > Accessibility > Keyboard* and turn off *"Use the Print screen key to open screen capture"*, then restart NooXSHOT. Or pick a different key in settings.
+- **Print Screen doesn't work in games:** the shortcut is listened for in two ways (Windows hotkey + keyboard hook); **Advanced key listening** is on by default. If it still doesn't fire:
+  1. If the game or its launcher runs **as administrator**, Windows won't pass keys to normal apps. Enable **Start as administrator** in settings (or right-click `NooXSHOT.exe` > *Run as administrator*).
+  2. Games with anti-cheat may block keyboard hooks. Turn **Advanced key listening** off and try another shortcut.
+  3. Tray menu > **Show log file** shows what happens when you press the key. If there's no `kısayol tetiklendi` (shortcut fired) line, the key never reaches the app.
+- **Exclusive fullscreen games:** the screen may not be capturable and the selection window may not appear on top. Switch the game to windowed or borderless fullscreen.
+- **Selection screen opens slowly:** NooXSHOT keeps the selection window ready in the background (about 100 MB of extra memory) and passes the image uncompressed. If it's still slow, the last `seçim ekranı gösterildi` line in the log gives the timings in milliseconds; capture is usually the biggest part while a game is loading the GPU.
+- **Multiple monitors with different scaling (DPI):** if the selection screen shifts, turn off *Capture all monitors*.
+- **OCR is slow:** very large areas can take a few seconds. Selecting a smaller area helps.
+- **Google search / upload doesn't work:** these rely on free third-party services. If they're down, the image is copied to the clipboard and the Lens page opens; paste with `Ctrl+V`.
+- **Updates don't arrive:** check the status under **Settings > Updates**. Only the installed app updates itself, and the release must include `latest.yml`.
 
-## Gizlilik
+## Privacy
 
-Ekran görüntüsü yalnızca sen **Yükle** ya da **Google'da ara** butonuna bastığında internete gönderilir. Yüklenen görseller bağlantıyı bilen herkese açıktır. OCR tamamen bilgisayarında çalışır.
+A screenshot leaves your computer only when you press **Upload** or **Search with Google Lens**. Uploaded images can be opened by anyone with the link. OCR runs entirely on your computer. The updater only downloads release files from this GitHub repository.
 
-## Lisans
+## License
 
-MIT
+MIT © NooXRii / NIGHTCREW

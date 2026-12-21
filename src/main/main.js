@@ -10,6 +10,8 @@ const { notify } = require('./notify');
 const { log } = require('./log');
 const capture = require('./capture');
 const { boost } = require('./priority');
+const updater = require('./updater');
+const { t } = require('./i18n');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -42,9 +44,20 @@ if (!app.requestSingleInstanceLock()) {
     capture.prewarm();
     capture.warmup();
 
-    if (ok && !process.argv.includes('--hidden')) {
-      notify('NooXSHOT çalışıyor', `${system.hotkeyLabel(settings.get().hotkey)} tuşuyla ekran görüntüsü alabilirsiniz.`);
+    // Sessiz güncellemeden sonra yeniden açılınca karşılama bildirimi çıkmasın
+    const afterUpdate = !!settings.get().justUpdated || process.argv.includes('--updated');
+    if (settings.get().justUpdated) settings.set({ justUpdated: false });
+    if (afterUpdate) log('güncelleme sonrası açılış', { version: app.getVersion() });
+
+    if (ok && !process.argv.includes('--hidden') && !afterUpdate) {
+      notify(t('app.running.title'), t('app.running.body', { key: system.hotkeyLabel(settings.get().hotkey) }));
     }
+
+    let lastStatus = null; // indirme ilerlemesinde tepsi menüsü her seferinde yeniden kurulmasın
+    updater.init({
+      isBusy: () => capture.isBusy() || settingsWindow.isOpen(),
+      onChange: (st) => { if (st.status !== lastStatus) { lastStatus = st.status; tray.refresh(); } }
+    });
   });
 
   app.on('will-quit', () => {

@@ -5,6 +5,7 @@ const settings = require('./settings');
 const { notifyImportant } = require('./notify');
 const { log } = require('./log');
 const { boost } = require('./priority');
+const i18n = require('./i18n');
 
 let overlay = null;      // şu an kullanılan seçim penceresi
 let init = null;
@@ -14,6 +15,7 @@ let spare = null;        // önceden yüklenmiş, gizli yedek pencere: { win, lo
 let spareTimer = null;
 let timing = null;       // gecikme ölçümü
 let targetBounds = null; // seçim penceresinin kaplaması gereken sanal masaüstü
+let lastClosed = 0;      // güncelleme, kullanıcı yeni işini bitirmişken araya girmesin
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => Date.now();
@@ -160,7 +162,7 @@ async function grabAll(displays, all) {
   return displays.map((d) => {
     const idx = all.findIndex((x) => x.id === d.id);
     const src = sources.find((s) => s.display_id === String(d.id)) || sources[idx] || sources[0];
-    if (!src || src.thumbnail.isEmpty()) throw new Error('Ekran görüntüsü alınamadı.');
+    if (!src || src.thumbnail.isEmpty()) throw new Error(i18n.t('capture.failed'));
     const size = src.thumbnail.getSize();
     // PNG sıkıştırma/çözme yerine ham piksel (BGRA): çok daha hızlı
     return { bitmap: src.thumbnail.toBitmap(), format: 'bgra', width: size.width, height: size.height, bounds: d.bounds, scale: d.scaleFactor || 1 };
@@ -205,7 +207,8 @@ async function start({ delay = 0 } = {}) {
       scale: Math.max(...shots.map((s) => s.scale)),
       bounds,
       sentAt: 0,
-      settings: settings.get()
+      settings: settings.get(),
+      lang: i18n.lang()
     };
 
     targetBounds = bounds;
@@ -215,12 +218,13 @@ async function start({ delay = 0 } = {}) {
       overlay = null;
       init = null;
       closing = false;
+      lastClosed = Date.now();
       prewarmLater(); // bir sonraki basış için yenisini hazırla
     });
     overlay.setBounds(bounds);
     const ok = await w.loaded;
     if (overlay !== w.win) return; // yüklenirken kısayolla iptal edildi
-    if (!ok) throw new Error('Seçim ekranı yüklenemedi.');
+    if (!ok) throw new Error(i18n.t('capture.overlayFailed'));
     timing.tLoaded = now();
     init.sentAt = Date.now();
     overlay.webContents.send('overlay:init', init);
@@ -228,7 +232,7 @@ async function start({ delay = 0 } = {}) {
     timing.tSent = now();
   } catch (e) {
     log('yakalama hatası', String(e && e.stack ? e.stack : e));
-    notifyImportant('NooXSHOT', e && e.message ? e.message : 'Bir hata oluştu.');
+    notifyImportant('NooXSHOT', e && e.message ? e.message : i18n.t('capture.genericError'));
     if (overlay && !overlay.isDestroyed()) overlay.destroy();
     overlay = null;
   } finally {
@@ -301,4 +305,7 @@ function show() {
 
 const getOverlay = () => (overlay && !overlay.isDestroyed() ? overlay : null);
 
-module.exports = { start, close, toggle, show, getOverlay, prewarm, prewarmLater, warmup };
+// Seçim ekranı açıksa ya da az önce kapandıysa kullanıcı meşgul sayılır (sessiz güncelleme bekler)
+const isBusy = () => !!overlay || starting || Date.now() - lastClosed < 60 * 1000;
+
+module.exports = { start, close, toggle, show, getOverlay, prewarm, prewarmLater, warmup, isBusy };

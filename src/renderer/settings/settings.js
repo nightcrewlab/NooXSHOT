@@ -3,6 +3,12 @@
   const $ = (s) => document.querySelector(s);
   const hk = $('#hk'), hkMsg = $('#hk-msg');
   let recording = false;
+  let lang = 'tr';
+  let lastState = null; // ayarların son hâli (dil değişince yeniden çizmek için)
+  let lastAdmin = null;
+  let lastUpdate = null;
+  const I = window.NooXI18n;
+  const t = (key, vars) => I.t(lang, key, vars);
 
   // KeyboardEvent.code -> Electron accelerator anahtarı
   const NAMED = {
@@ -39,7 +45,7 @@
     await window.noox.hotkeyRecording(false);
     if (accel) {
       const r = await window.noox.setHotkey(accel);
-      if (r.ok) msg('Kısayol kaydedildi: ' + r.label, true);
+      if (r.ok) msg(t('settings.hotkeySaved', { key: r.label }), true);
       else msg(r.error);
     }
     const s = await window.noox.getAll();
@@ -48,7 +54,7 @@
 
   function commit(e) {
     const key = codeToKey(e.code);
-    if (!key) { msg('Bu tuş kısayol olarak desteklenmiyor.'); return finish(null); }
+    if (!key) { msg(t('settings.hotkeyUnsupported')); return finish(null); }
     const mods = [];
     if (e.ctrlKey) mods.push('Control');
     if (e.altKey) mods.push('Alt');
@@ -76,7 +82,7 @@
   hk.addEventListener('click', async () => {
     if (recording) return;
     recording = true; msg('');
-    hk.classList.add('rec'); hk.textContent = 'Bir tuşa basın… (Esc: iptal)';
+    hk.classList.add('rec'); hk.textContent = t('settings.hotkeyPress');
     await window.noox.hotkeyRecording(true); // global kısayolu geçici bırak ki tuş bize ulaşsın
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('keyup', onKeyUp, true);
@@ -85,7 +91,7 @@
 
   $('#hk-reset').addEventListener('click', async () => {
     const r = await window.noox.resetHotkey();
-    if (r.ok) { hk.textContent = r.label; msg('Varsayılan kısayola dönüldü: ' + r.label, true); }
+    if (r.ok) { hk.textContent = r.label; msg(t('settings.hotkeyDefault', { key: r.label }), true); }
     else msg(r.error);
   });
 
@@ -97,20 +103,21 @@
   const adminMsg = $('#admin-msg');
   const showAdminMsg = (t, ok) => { adminMsg.hidden = !t; adminMsg.textContent = t || ''; adminMsg.className = 'msg' + (ok ? ' ok' : ''); };
   function renderAdmin(st) {
+    lastAdmin = st;
     const sw = $('#admin'), btn = $('#admin-restart');
     if (!st.supported) {
-      $('#admin-status').textContent = 'Yalnızca Windows\'ta kurulu uygulamada (npm run dist) kullanılabilir.';
+      $('#admin-status').textContent = t('settings.adminUnsupported');
       sw.disabled = true; btn.hidden = true; sw.checked = false;
       return;
     }
     sw.disabled = false; sw.checked = !!st.taskInstalled;
-    $('#admin-status').textContent = (st.elevated ? 'Şu an: yönetici olarak çalışıyor.' : 'Şu an: normal yetkiyle çalışıyor.') +
-      (st.taskInstalled ? ' Açılış görevi kurulu.' : '');
+    $('#admin-status').textContent = t(st.elevated ? 'settings.adminElevated' : 'settings.adminNormal') +
+      (st.taskInstalled ? t('settings.adminTask') : '');
     btn.hidden = st.elevated || !st.taskInstalled;
   }
   $('#admin').addEventListener('change', async (e) => {
     const on = e.target.checked;
-    showAdminMsg(on ? 'Windows onayı (UAC) bekleniyor…' : 'Windows onayı (UAC) bekleniyor…', true);
+    showAdminMsg(t('settings.adminWaiting'), true);
     e.target.disabled = true;
     const r = await window.noox.adminSet(on);
     e.target.disabled = false;
@@ -118,7 +125,7 @@
     if (r.ok) {
       $('#auto').checked = on ? true : $('#auto').checked;
       $('#auto').disabled = on;
-      showAdminMsg(on ? 'Açılışta yönetici olarak başlayacak. Hemen denemek için aşağıdaki bağlantıyla yeniden başlatın.' : 'Yönetici olarak başlatma kapatıldı.', true);
+      showAdminMsg(t(on ? 'settings.adminOn' : 'settings.adminOff'), true);
     } else showAdminMsg(r.error);
   });
   $('#admin-restart').addEventListener('click', async () => {
@@ -135,8 +142,65 @@
   $('#upload').addEventListener('change', (e) => window.noox.set({ uploadService: e.target.value }));
   $('#capture').addEventListener('click', () => window.noox.captureNow());
 
+  // ---- Dil ----
+  // Metinler sayfa yenilenmeden değişir; açık mesajlar eski dilde kalmasın diye gizlenir
+  function applyLang(next) {
+    lang = next || lang;
+    I.apply(lang);
+    if (lastState) {
+      $('#ver').textContent = t('settings.version', { version: lastState.version });
+      $('#auto-note').textContent = lastState.packaged ? '' : t('settings.autostartDev');
+    }
+    if (lastAdmin) renderAdmin(lastAdmin);
+    if (lastUpdate) renderUpdate(lastUpdate);
+    msg('');
+    showAdminMsg('');
+  }
+  $('#language').addEventListener('change', async (e) => {
+    const r = await window.noox.set({ language: e.target.value });
+    applyLang(r && r.lang);
+  });
+
+  // ---- Güncelleme ----
+  function renderUpdate(u) {
+    lastUpdate = u;
+    const el = $('#up-status');
+    const pct = u.percent ? u.percent + '%' : '';
+    let text;
+    switch (u.status) {
+      case 'dev': text = t('update.dev'); break;
+      case 'checking': text = t('update.checking'); break;
+      case 'latest': text = t('update.latest'); break;
+      case 'downloading': text = t('update.downloading', { version: u.version || '', percent: pct }).trim(); break;
+      case 'ready': text = t(u.auto ? 'update.ready' : 'update.readyManual', { version: u.version }); break;
+      case 'installing': text = t('update.installing', { version: u.version }); break;
+      case 'error': text = t('update.error', { msg: u.error || '' }); break;
+      default: text = t('update.idle');
+    }
+    if (u.checkedAt && (u.status === 'latest' || u.status === 'error')) {
+      text += ' ' + t('update.checkedAt', { time: new Date(u.checkedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) });
+    }
+    el.textContent = text;
+    $('#up-check').hidden = u.status === 'dev' || u.status === 'ready' || u.status === 'installing';
+    $('#up-check').disabled = u.status === 'checking' || u.status === 'downloading';
+    $('#up-install').hidden = u.status !== 'ready';
+  }
+  $('#autoupdate').addEventListener('change', async (e) => {
+    await window.noox.set({ autoUpdate: e.target.checked });
+    renderUpdate({ ...(lastUpdate || {}), auto: e.target.checked });
+  });
+  $('#up-check').addEventListener('click', async () => renderUpdate(await window.noox.checkUpdate()));
+  $('#up-install').addEventListener('click', () => window.noox.installUpdate());
+  window.noox.onUpdateState((u) => renderUpdate({ ...u, auto: $('#autoupdate').checked }));
+
   (async () => {
     const s = await window.noox.getAll();
+    lastState = s;
+    lang = s.lang || 'tr';
+    I.apply(lang);
+    $('#language').value = s.language || 'auto';
+    $('#autoupdate').checked = s.autoUpdate !== false;
+    renderUpdate({ ...s.update, auto: s.autoUpdate !== false });
     hk.textContent = s.hotkeyLabel;
     $('#auto').checked = !!s.autoStart;
     $('#allmon').checked = s.allMonitors !== false;
@@ -149,7 +213,7 @@
     $('#merge').checked = !!s.mergeLines;
     $('#lang').value = s.ocrLang;
     $('#upload').value = s.uploadService;
-    $('#ver').textContent = 'Sürüm ' + s.version;
-    if (!s.packaged) $('#auto-note').textContent = 'Yalnızca kurulu (npm run dist) uygulamada etkili olur.';
+    $('#ver').textContent = t('settings.version', { version: s.version });
+    if (!s.packaged) $('#auto-note').textContent = t('settings.autostartDev');
   })();
 })();

@@ -12,6 +12,10 @@ const clip = require('./clip');
 const logger = require('./log');
 const admin = require('./admin');
 const { notify, notifyImportant } = require('./notify');
+const settingsWindow = require('./settingsWindow');
+const updater = require('./updater');
+const i18n = require('./i18n');
+const { t } = i18n;
 
 const toBuf = (x) => (Buffer.isBuffer(x) ? x : Buffer.from(x));
 const pad = (n) => String(n).padStart(2, '0');
@@ -21,7 +25,7 @@ function stamp() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
 }
 
-const EDITABLE = ['allMonitors', 'lowLevelHook', 'openAfterUpload', 'notifications', 'translateLang', 'color', 'strokeSize', 'fontSize', 'ocrLang', 'mergeLines', 'uploadService'];
+const EDITABLE = ['language', 'autoUpdate', 'allMonitors', 'lowLevelHook', 'openAfterUpload', 'notifications', 'translateLang', 'color', 'strokeSize', 'fontSize', 'ocrLang', 'mergeLines', 'uploadService'];
 
 function register() {
   // ---- Seçim ekranı ----
@@ -31,7 +35,7 @@ function register() {
 
   ipcMain.handle('image:copy', async (_e, data) => {
     await clip.writeImagePng(toBuf(data));
-    notify('NooXSHOT', 'Görüntü panoya kopyalandı.');
+    notify('NooXSHOT', t('notify.copied'));
     return { ok: true };
   });
 
@@ -45,12 +49,12 @@ function register() {
     const s = settings.get();
     const dir = s.saveDir && fs.existsSync(s.saveDir) ? s.saveDir : app.getPath('pictures');
     const options = {
-      title: 'Ekran görüntüsünü kaydet',
+      title: t('save.title'),
       defaultPath: path.join(dir, `NooXSHOT_${stamp()}.png`),
-      buttonLabel: 'Kaydet',
+      buttonLabel: t('save.button'),
       filters: [
-        { name: 'PNG görüntü', extensions: ['png'] },
-        { name: 'JPEG görüntü', extensions: ['jpg', 'jpeg'] }
+        { name: t('save.png'), extensions: ['png'] },
+        { name: t('save.jpg'), extensions: ['jpg', 'jpeg'] }
       ]
     };
     // Seçim ekranı üstte kalır: ona bağlı diyalog da böylece oyun gibi üstte duran pencerelerin önünde açılır
@@ -66,7 +70,7 @@ function register() {
 
     await fs.promises.writeFile(file, buf);
     settings.set({ saveDir: path.dirname(file) });
-    notify('NooXSHOT', `Kaydedildi: ${path.basename(file)}`, () => shell.showItemInFolder(file));
+    notify('NooXSHOT', t('notify.saved', { file: path.basename(file) }), () => shell.showItemInFolder(file));
     return { ok: true, path: file };
   });
 
@@ -74,8 +78,9 @@ function register() {
     try {
       const url = await upload.uploadImage(toBuf(data), settings.get().uploadService);
       await clip.writeText(url);
-      if (settings.get().openAfterUpload !== false) shell.openExternal(url).catch(() => {});
-      notify('NooXSHOT', `Yüklendi, bağlantı panoya kopyalandı${settings.get().openAfterUpload !== false ? ' ve tarayıcıda açıldı' : ''}.\n${url}`, () => shell.openExternal(url));
+      const opened = settings.get().openAfterUpload !== false;
+      if (opened) shell.openExternal(url).catch(() => {});
+      notify('NooXSHOT', t(opened ? 'notify.uploadedOpened' : 'notify.uploaded', { url }), () => shell.openExternal(url));
       return { ok: true, url };
     } catch (e) {
       return { ok: false, error: e.message };
@@ -92,24 +97,24 @@ function register() {
       // Yükleme olmazsa: görsel panoya, Lens sayfası açılır, kullanıcı Ctrl+V yapar
       await clip.writeImagePng(buf);
       await shell.openExternal('https://lens.google.com/');
-      notifyImportant('NooXSHOT', 'Yükleme başarısız. Görsel panoya kopyalandı; Google Lens sayfasına Ctrl+V ile yapıştırın.');
+      notifyImportant('NooXSHOT', t('notify.lensFallback'));
       return { ok: true, fallback: true };
     }
   });
 
   ipcMain.handle('text:translate', async (_e, text) => {
-    const t = String(text || '').trim();
-    if (!t) return { ok: false };
+    const body = String(text || '').trim();
+    if (!body) return { ok: false };
     const tl = settings.get().translateLang || 'tr';
-    const enc = encodeURIComponent(t);
+    const enc = encodeURIComponent(body);
     if (enc.length <= 1800) {
       await shell.openExternal(`https://translate.google.com/?sl=auto&tl=${encodeURIComponent(tl)}&text=${enc}&op=translate`);
       return { ok: true };
     }
     // Çok uzun metin bağlantıya sığmaz: panoya kopyala, boş çeviri sayfasını aç
-    await clip.writeText(t);
+    await clip.writeText(body);
     await shell.openExternal(`https://translate.google.com/?sl=auto&tl=${encodeURIComponent(tl)}&op=translate`);
-    notifyImportant('NooXSHOT', 'Metin uzun olduğu için panoya kopyalandı. Çeviri kutusuna Ctrl+V ile yapıştırın.');
+    notifyImportant('NooXSHOT', t('notify.translateLong'));
     return { ok: true, clipboard: true };
   });
 
@@ -122,8 +127,8 @@ function register() {
       return {
         ok: false,
         error: net
-          ? 'OCR dil verisi indirilemedi. İnternet bağlantınızı kontrol edin.'
-          : 'OCR çalıştırılamadı: ' + msg.slice(0, 120)
+          ? t('ocr.errNet')
+          : t('ocr.errRun', { msg: msg.slice(0, 120) })
       };
     }
   });
@@ -133,7 +138,9 @@ function register() {
     ...settings.get(),
     hotkeyLabel: system.hotkeyLabel(settings.get().hotkey),
     version: app.getVersion(),
-    packaged: app.isPackaged
+    packaged: app.isPackaged,
+    lang: i18n.lang(),
+    update: updater.state()
   }));
 
   ipcMain.handle('settings:set', (_e, patch) => {
@@ -141,7 +148,12 @@ function register() {
     for (const k of EDITABLE) if (patch && k in patch) clean[k] = patch[k];
     settings.set(clean);
     if ('lowLevelHook' in clean) system.applyHotkey({ silent: true });
-    return { ok: true };
+    if ('language' in clean) {
+      tray.refresh();
+      settingsWindow.setTitle();
+    }
+    if ('autoUpdate' in clean) updater.schedule();
+    return { ok: true, lang: i18n.lang() };
   });
 
   ipcMain.handle('settings:set-hotkey', (_e, accel) => {
@@ -186,6 +198,12 @@ function register() {
   });
 
   ipcMain.handle('admin:restart', () => admin.restartElevated());
+
+  // ---- Güncelleme ----
+  ipcMain.handle('update:state', () => updater.state());
+  ipcMain.handle('update:check', () => updater.check({ manual: true }));
+  ipcMain.handle('update:install', () => updater.installNow());
+  updater.onChange((st) => settingsWindow.send('update:state', st));
 
   ipcMain.handle('capture:start', () => {
     capture.start({ delay: 250 });
